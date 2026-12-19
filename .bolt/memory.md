@@ -14,21 +14,22 @@
 ## Visual design & UX direction
 
 - **Bảng màu:** nền tối; điểm nhấn xanh neon `#a3e635` (Chạy), cam `#fb923c` (Đạp), xanh dương `#38bdf8` (Bơi), vàng cho Grand Prix; glow viền card theo màu môn khi hover.
-- **Hero banner:** ~280px mobile / ~380px desktop, rounded-2xl, gradient tối, auto-carousel 5s (pause on hover), cross-fade + Ken Burns, mũi tên + dots.
+- **Hero banner:** ~280px mobile / ~380px desktop, rounded-2xl, gradient tối, auto-carousel 5s (pause on hover), cross-fade + Ken Burns, mũi tên + dots. Ảnh banner click mở lightbox toàn màn hình.
+- **Mock banner:** 3 slide Unsplash (chạy bộ, đạp xe, bơi lội) gắn sẵn trong mock data với tiêu đề, mô tả, tick hiển thị banner — trang chủ mở là chạy slide ngay, không còn ô "Chưa có ảnh banner". Lưu ý: Bolt Preview có thể chặn ảnh ngoài; mở trong trình duyệt thật để xem.
 - **Micro-animations:** Count-up ~1.2s cho số liệu lớn; card fade-in-up lần lượt.
 - **Gallery:** lưới responsive, lọc Giải đấu / Buổi tập / Khoảnh khắc, lightbox toàn màn hình (X hoặc Esc), đặt dưới bảng vàng.
 
 ## Decisions, constraints & rationale
 
-- **Trang chủ bỏ hoàn toàn fetch** (theo yêu cầu người dùng sau nhiều lần lỗi "Không tải được dữ liệu CLB: <!doctype html>..."): chuỗi lỗi nằm ở `src/routes/index.tsx` (~dòng 72). Trang chủ giờ hardcode trực tiếp mock data trong `useEffect`/loader, không gọi API nào. Nhánh render in `error.message` đã bị xóa; nếu thiếu dữ liệu chỉ hiện dòng ngắn "Không tải được dữ liệu thực tế. Đang hiển thị dữ liệu mẫu."
-- **Mock data chuẩn CLB:** tổng 23.986,1 km (Run 22.698 / Ride 1.104,1 / Swim 184), 14 giải, 2.905 buổi tập, giải tiếp theo **Can Tho Heritage Marathon 2026** (27/12/2026); 8 VĐV (tên/tuần lượng/điểm GP), lịch tập 7 ngày, biểu đồ 12 tháng; gallery dùng ảnh mẫu cả 3 danh mục.
-- Người dùng chủ động không muốn chỉnh backend/API thêm cho trang chủ — không tự ý khôi phục fetch mà không hỏi.
-- Supabase client khởi tạo chịu lỗi (thiếu env → chế độ không đăng nhập); trang chủ hiển thị thẳng, không chặn đăng nhập; các trang khác (hồ sơ, xếp hạng, quản trị) vẫn yêu cầu đăng nhập.
+- **Trang chủ bỏ hoàn toàn fetch** (theo yêu cầu người dùng sau nhiều lần lỗi "Không tải được dữ liệu CLB: <!doctype html>..."): chuỗi lỗi nằm ở `src/routes/index.tsx` (~dòng 72). Trang chủ giờ hardcode mock data, không gọi API. Nhánh render in `error.message` đã xóa; thiếu dữ liệu chỉ hiện dòng ngắn "Không tải được dữ liệu thực tế. Đang hiển thị dữ liệu mẫu."
+- **Mock data chuẩn CLB:** tổng 23.986,1 km (Run 22.698 / Ride 1.104,1 / Swim 184), 14 giải, 2.905 buổi tập, giải tiếp theo **Can Tho Heritage Marathon 2026** (27/12/2026); 8 VĐV, lịch tập 7 ngày, biểu đồ 12 tháng; gallery mẫu đủ 3 danh mục.
+- Người dùng không muốn chỉnh backend/API cho trang chủ — không tự khôi phục fetch mà không hỏi.
+- Supabase client khởi tạo chịu lỗi (thiếu env → chế độ không đăng nhập); trang chủ hiển thị thẳng; các trang khác (hồ sơ, xếp hạng, quản trị) vẫn yêu cầu đăng nhập.
 - Quyền thêm/sửa/xóa ảnh chỉ dành cho **Admin**. Không lưu credential nào trong memory.
-- `npm install` cần `--legacy-peer-deps`; cân nhắc pnpm. Vite nạp env lúc start → khởi động lại dev server khi đổi `.env`. Dev server không thể tự restart từ phía assistant — hướng dẫn người dùng tải lại/đóng-mở tab Preview.
-- Trang Quản trị: 2 tab "Thành viên" và "Banner & Ảnh" (kéo-thả/chọn ảnh, tiêu đề, mô tả, danh mục, thứ tự, tick hiển thị banner, Sửa/Xóa).
+- `npm install` cần `--legacy-peer-deps`; cân nhắc pnpm. Vite nạp env lúc start → khởi động lại dev server khi đổi `.env`. Dev server không tự restart từ phía assistant — hướng dẫn người dùng tải lại Preview.
+- Trang Quản trị: 2 tab "Thành viên" và "Banner & Ảnh" (kéo-thả/chọn ảnh, tiêu đề, mô tả, danh mục, thứ tự, tick hiển thị banner, Sửa/Xóa). Lưu ý khi sửa mock data: tránh để sót đoạn mảng trùng lặp (đã từng xảy ra với `bannerSlides`).
 
 ## Open questions & assumptions
 
-- Khi nào khôi phục login check cho trang chủ và fetch API thật (chờ yêu cầu người dùng — hiện bị treo do user yêu cầu hardcode).
-- Khi chuyển môi trường thật (Google Sheet + DB khả dụng), cần đối chiếu hình dạng dữ liệu thật với mock; cân nhắc thêm chỉ báo "đang dùng dữ liệu mẫu" cho người dùng cuối (chưa có).
+- Khi nào khôi phục login check cho trang chủ và fetch API thật (chờ yêu cầu người dùng — hiện hardcode theo yêu cầu).
+- Khi chuyển môi trường thật (Google Sheet + DB khả dụng), cần đối chiếu hình dạng dữ liệu thật với mock (bao gồm slide banner); cân nhắc thêm chỉ báo "đang dùng dữ liệu mẫu" cho người dùng cuối (chưa có).

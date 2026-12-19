@@ -121,13 +121,12 @@ function ActualMonthDot({
 function Index(): ReactElement {
   const { selectedYear } = useYearContext();
   const { data } = useSuspenseQuery(clubQuery(2026));
-  const bannerSlides: Array<ClubMediaItem> = [];
   const mockGalleryItems: Array<ClubMediaItem> = [
     {
       id: "mock-run",
       title: "Bứt phá trên đường chạy",
       description: "Các VĐV ART 4.30 trong một giải marathon sớm sương mù",
-      url: "https://images.pexels.com/photos/29840320/pexels-photo-29840320.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      url: "https://images.unsplash.com/photo-1552674605-db6769d064d2?auto=format&fit=crop&w=1600&q=80",
       category: "race",
       showOnBanner: true,
       sortOrder: 0,
@@ -136,7 +135,7 @@ function Index(): ReactElement {
       id: "mock-ride",
       title: "Quãng đường dài cuối tuần",
       description: "Đoàn đạp xe của câu lạc bộ trên cung đường rừng",
-      url: "https://images.pexels.com/photos/5807683/pexels-photo-5807683.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      url: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1600&q=80",
       category: "training",
       showOnBanner: true,
       sortOrder: 1,
@@ -145,12 +144,13 @@ function Index(): ReactElement {
       id: "mock-swim",
       title: "Vắt mình qua sóng nước",
       description: "Khoảnh khắc bơi trong giải 3 môn phối hợp",
-      url: "https://images.pexels.com/photos/32351530/pexels-photo-32351530.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      url: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1600&q=80",
       category: "moment",
       showOnBanner: true,
       sortOrder: 2,
     },
   ];
+  const bannerSlides = mockGalleryItems.filter((item) => item.showOnBanner);
   const [lightboxItem, setLightboxItem] = useState<ClubMediaItem | null>(null);
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => {
