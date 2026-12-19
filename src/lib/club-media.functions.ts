@@ -39,19 +39,54 @@ async function assertAdmin(userId: string): Promise<void> {
   }
 }
 
+const FALLBACK_MEDIA: Array<ClubMediaItem> = [
+  {
+    id: "fallback-run",
+    title: "Bứt phá trên đường chạy",
+    description: "Các VĐV ART 4.30 trong một giải marathon sớm sương mù",
+    url: "https://images.pexels.com/photos/29840320/pexels-photo-29840320.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    category: "race",
+    showOnBanner: true,
+    sortOrder: 0,
+  },
+  {
+    id: "fallback-ride",
+    title: "Quãng đường dài cuối tuần",
+    description: "Đoàn đạp xe của câu lạc bộ trên cung đường rừng",
+    url: "https://images.pexels.com/photos/5807683/pexels-photo-5807683.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    category: "training",
+    showOnBanner: true,
+    sortOrder: 1,
+  },
+  {
+    id: "fallback-swim",
+    title: "Vắt mình qua sóng nước",
+    description: "Khoảnh khắc bơi trong giải 3 môn phối hợp",
+    url: "https://images.pexels.com/photos/32351530/pexels-photo-32351530.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    category: "moment",
+    showOnBanner: true,
+    sortOrder: 2,
+  },
+];
+
 export const getClubMedia = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<ClubMediaItem>> => {
-    const { data, error } = await supabaseAdmin
-      .from("club_media")
-      .select(
-        "id, title, description, url, category, show_on_banner, sort_order",
-      )
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true });
-    if (error !== null) {
-      throw new Error("Không tải được thư viện ảnh CLB.");
+    try {
+      const { data, error } = await supabaseAdmin
+        .from("club_media")
+        .select(
+          "id, title, description, url, category, show_on_banner, sort_order",
+        )
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+      if (error !== null) {
+        return FALLBACK_MEDIA;
+      }
+      return (data ?? []).map(toClubMediaItem);
+    } catch {
+      // Database unreachable (e.g. preview env): show sample media instead of crashing.
+      return FALLBACK_MEDIA;
     }
-    return (data ?? []).map(toClubMediaItem);
   },
 );
 

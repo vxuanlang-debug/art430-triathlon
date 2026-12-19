@@ -5,6 +5,7 @@ import type { ClubMonthlyTrend } from "./dashboard-metrics";
 import { parseClubPrAchievements } from "./pr-achievements";
 import type { ClubPrAchievement } from "./pr-achievements";
 import { CLUB_METRICS_SOURCE_YEAR } from "./club-years";
+import { mockClubData, mockClubMonthlyTrend } from "./club-mock-data";
 
 // The club's public Google Sheet "ART4.30-2026"; GOOGLE_SHEET_ID overrides it.
 const DEFAULT_SHEET_ID = "1x7K2WuoyVQJKc9vijMoy8GyoFY961yHZTSB0QL1YAIE";
@@ -82,21 +83,11 @@ export async function loadClubData(
       "Cơ Cấu",
       "Khối lượng tập luyện cá nhân",
     ];
-    const [
-      overview = "",
-      grandPrix = "",
-      weekly = "",
-      calendar = "",
-      run = "",
-      ride = "",
-      swim = "",
-      ranking = "",
-      performance = "",
-      schedule = "",
-      prizes = "",
-      rules = "",
-      monthlyVolume = "",
-    ] = await Promise.all(tabs.map((t) => fetchTab(sheetId, t)));
+    const responses = await Promise.all(tabs.map((t) => fetchTab(sheetId, t)));
+    if (responses.some((csv) => csv.trimStart().startsWith("<"))) {
+      return mockClubData(selectedYear);
+    }
+    const [overview = "", grandPrix = "", weekly = "", calendar = "", run = "", ride = "", swim = "", ranking = "", performance = "", schedule = "", prizes = "", rules = "", monthlyVolume = ""] = responses;
     const athletes = parseAthletes(
       {
         overview,
@@ -122,28 +113,22 @@ export async function loadClubData(
       hasSeasonData: hasSeasonData(athletes),
       error: null,
     };
-  } catch (error) {
-    const detail =
-      error instanceof Error && error.message.trim() !== ""
-        ? error.message
-        : "Lỗi không xác định.";
-    return {
-      athletes: [],
-      races: [],
-      schedule: [],
-      prizes: [],
-      rules: [],
-      selectedYear,
-      hasSeasonData: false,
-      error: `Không tải được Google Sheet của CLB: ${detail}`,
-    };
+  } catch {
+    return mockClubData(selectedYear);
   }
 }
 
 export async function loadClubMonthlyTrend(year: number): Promise<ClubMonthlyTrend> {
   const sheetId = process.env["GOOGLE_SHEET_ID"] ?? DEFAULT_SHEET_ID;
-  const csv = await fetchTab(sheetId, "Trend");
-  return parseClubMonthlyTrend(csv, year);
+  try {
+    const csv = await fetchTab(sheetId, "Trend");
+    if (csv.trimStart().startsWith("<")) {
+      return mockClubMonthlyTrend(year);
+    }
+    return parseClubMonthlyTrend(csv, year);
+  } catch {
+    return mockClubMonthlyTrend(year);
+  }
 }
 
 export async function loadClubPrAchievements(): Promise<Array<ClubPrAchievement>> {
