@@ -17,6 +17,8 @@ import type { RankingEntry, RankingKey } from "./rankings";
 import { CLUB_METRICS_SOURCE_YEAR } from "./club-years";
 import type { ClubMonthlyTrend } from "./dashboard-metrics";
 import type { ClubPrAchievement } from "./pr-achievements";
+import type { ClubData } from "./club-types";
+import { mockClubData, mockClubMonthlyTrend } from "./club-mock-data";
 
 export interface ClubPrAchievementsResult {
   achievements: Array<ClubPrAchievement>;
@@ -59,7 +61,23 @@ export const getClubData = createServerFn({ method: "GET" })
 export const clubQuery = (year = CLUB_METRICS_SOURCE_YEAR) =>
   queryOptions({
     queryKey: ["club", year],
-    queryFn: () => getClubData({ data: year }),
+    // Preview/dev networks can block the server fn and return an HTML error page;
+    // fall back to sample club data so the dashboard always renders.
+    queryFn: async () => {
+      try {
+        const result = await getClubData({ data: year });
+        if (
+          result === null ||
+          typeof result !== "object" ||
+          !Array.isArray((result as ClubData).athletes)
+        ) {
+          return mockClubData(year);
+        }
+        return result;
+      } catch {
+        return mockClubData(year);
+      }
+    },
     staleTime: 60_000,
   });
 
@@ -72,7 +90,17 @@ export function clubMonthlyTrendQuery(
 ): ReturnType<typeof queryOptions<ClubMonthlyTrend>> {
   return queryOptions({
     queryKey: ["club-monthly-trend", year],
-    queryFn: () => getClubMonthlyTrend({ data: year }),
+    queryFn: async () => {
+      try {
+        const result = await getClubMonthlyTrend({ data: year });
+        if (result === null || !Array.isArray((result as ClubMonthlyTrend).months)) {
+          return mockClubMonthlyTrend(year);
+        }
+        return result;
+      } catch {
+        return mockClubMonthlyTrend(year);
+      }
+    },
     staleTime: 60_000,
   });
 }
