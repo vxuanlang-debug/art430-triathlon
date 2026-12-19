@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import {
@@ -25,8 +25,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { clubQuery } from "@/lib/club.functions";
-import { mockClubData, mockClubMonthlyTrend } from "@/lib/club-mock-data";
+import { clubMediaQuery } from "@/lib/club-media.functions";
+import { clubQuery, clubMonthlyTrendQuery } from "@/lib/club.functions";
 import { YearSelector } from "@/components/art/year-selector";
 import { nextRace } from "@/lib/sheet-parse";
 import { Countdown } from "@/components/art/countdown";
@@ -64,12 +64,9 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => {
-    // Bolt Preview blocks the internal data API and returns an HTML error page,
-    // so the home page renders straight from hardcoded sample club data.
-    context.queryClient.setQueryData(["club", 2026], mockClubData(2026));
-    context.queryClient.setQueryData(["club-media"], []);
-    context.queryClient.setQueryData(["club-monthly-trend", 2026], mockClubMonthlyTrend(2026));
+  loader: () => {
+    // Real data comes from the server fns (Google Sheet + Supabase media); each
+    // queryFn falls back to sample club data when the source is unreachable.
   },
   component: Index,
   errorComponent: ({ reset }) => (
@@ -120,37 +117,9 @@ function ActualMonthDot({
 
 function Index(): ReactElement {
   const { selectedYear } = useYearContext();
-  const { data } = useSuspenseQuery(clubQuery(2026));
-  const mockGalleryItems: Array<ClubMediaItem> = [
-    {
-      id: "mock-run",
-      title: "Bứt phá trên đường chạy",
-      description: "Các VĐV ART 4.30 trong một giải marathon sớm sương mù",
-      url: "https://images.unsplash.com/photo-1552674605-db6769d064d2?auto=format&fit=crop&w=1600&q=80",
-      category: "race",
-      showOnBanner: true,
-      sortOrder: 0,
-    },
-    {
-      id: "mock-ride",
-      title: "Quãng đường dài cuối tuần",
-      description: "Đoàn đạp xe của câu lạc bộ trên cung đường rừng",
-      url: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1600&q=80",
-      category: "training",
-      showOnBanner: true,
-      sortOrder: 1,
-    },
-    {
-      id: "mock-swim",
-      title: "Vắt mình qua sóng nước",
-      description: "Khoảnh khắc bơi trong giải 3 môn phối hợp",
-      url: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1600&q=80",
-      category: "moment",
-      showOnBanner: true,
-      sortOrder: 2,
-    },
-  ];
-  const bannerSlides = mockGalleryItems.filter((item) => item.showOnBanner);
+  const { data } = useSuspenseQuery(clubQuery(selectedYear));
+  const { data: monthlyTrendData } = useSuspenseQuery(clubMonthlyTrendQuery(selectedYear));
+  const { data: mediaItems } = useSuspenseQuery(clubMediaQuery());
   const [lightboxItem, setLightboxItem] = useState<ClubMediaItem | null>(null);
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => {
@@ -187,7 +156,7 @@ function Index(): ReactElement {
     isPending: false,
     isError: false,
     isSuccess: true,
-    data: mockClubMonthlyTrend(selectedYear),
+    data: monthlyTrendData,
   };
   const totals = [
     {
@@ -272,7 +241,10 @@ function Index(): ReactElement {
 
       <SeasonDataNotice year={selectedYear} hasData={hasYearData} />
 
-      <HeroCarousel slides={bannerSlides} onOpenSlide={setLightboxItem} />
+      <HeroCarousel
+        slides={mediaItems.filter((item) => item.showOnBanner)}
+        onOpenSlide={setLightboxItem}
+      />
 
       {data.error !== null && (
         <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -545,7 +517,7 @@ function Index(): ReactElement {
         </section>
       </div>
 
-      <ClubGallery items={mockGalleryItems} onOpenLightbox={setLightboxItem} />
+      <ClubGallery items={mediaItems} onOpenLightbox={setLightboxItem} />
 
       <section
         className="club-fade-in-up rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-swim/40 hover:shadow-xl hover:shadow-swim/20 lg:col-span-2"
