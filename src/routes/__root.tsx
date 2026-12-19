@@ -157,6 +157,8 @@ function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isAuthPage = pathname === "/auth" || pathname === "/reset-password";
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  // Home page preview: skip the sign-in gate entirely.
+  const isHome = pathname === "/";
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/service-worker.js");
@@ -164,6 +166,9 @@ function RootComponent() {
   }, []);
 
   useEffect(() => {
+    if (isHome) {
+      return;
+    }
     let active = true;
     const redirectToAuth = (): void => {
       if (window.location.pathname !== "/auth" && window.location.pathname !== "/reset-password") {
@@ -171,16 +176,23 @@ function RootComponent() {
       }
     };
 
-    void supabase.auth.getUser().then(({ data, error }) => {
-      if (!active) {
-        return;
-      }
-      const signedIn = error === null && data.user !== null;
-      setIsAuthenticated(signedIn);
-      if (!signedIn) {
-        redirectToAuth();
-      }
-    });
+    void supabase.auth
+      .getUser()
+      .then(({ data, error }) => {
+        if (!active) {
+          return;
+        }
+        const signedIn = error === null && data.user !== null;
+        setIsAuthenticated(signedIn);
+        if (!signedIn) {
+          redirectToAuth();
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setIsAuthenticated(false);
+        }
+      });
 
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (
@@ -203,7 +215,7 @@ function RootComponent() {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [router]);
+  }, [router, isHome]);
 
   useEffect(() => {
     if (
@@ -253,7 +265,7 @@ function RootComponent() {
           {isAuthenticated === true && !isAuthPage && <AccountNav />}
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <div className="pb-[calc(5rem_+_env(safe-area-inset-bottom))]">
-            {isAuthPage || isAuthenticated === true ? (
+            {isAuthPage || isHome || isAuthenticated === true ? (
               <Outlet />
             ) : (
               <main

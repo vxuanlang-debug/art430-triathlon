@@ -53,7 +53,6 @@ export const clubPrAchievementsQuery = () =>
   });
 
 export const getClubData = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
   .validator(z.number().int().min(CLUB_METRICS_SOURCE_YEAR))
   .handler(({ data }) => loadPublicClubData(data));
 
@@ -65,7 +64,6 @@ export const clubQuery = (year = CLUB_METRICS_SOURCE_YEAR) =>
   });
 
 export const getClubMonthlyTrend = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
   .validator(z.number().int().min(CLUB_METRICS_SOURCE_YEAR))
   .handler(({ data }) => loadClubMonthlyTrend(data));
 
