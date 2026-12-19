@@ -1,0 +1,6 @@
+- [x] Đăng nhập/đăng ký, admin vxuan.lang@gmail.com
+- [x] Quản trị duyệt, khóa, cấp quyền, gán VĐV và xóa tài khoản
+- [x] Tài khoản đổi mật khẩu và avatar
+- [x] So sánh bản thân với VĐV khác
+- [x] Trang thứ hạng 5K/10K/21K/42K, bơi 100m, đạp 1km
+- [x] Kế hoạch tập cá nhân bằng AI (chạy/đạp/bơi) và theo dõi tiến độ từng buổi
