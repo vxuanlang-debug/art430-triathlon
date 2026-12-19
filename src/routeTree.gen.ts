@@ -14,12 +14,14 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GrandPrixRouteImport } from './routes/grand-prix'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as WeeklyRouteImport } from './routes/weekly'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCompareRouteImport } from './routes/_authenticated/compare'
+import { Route as AuthenticatedHallOfFameRouteImport } from './routes/_authenticated/hall-of-fame'
 import { Route as AuthenticatedPlanRouteImport } from './routes/_authenticated/plan'
 import { Route as AuthenticatedRankingsRouteImport } from './routes/_authenticated/rankings'
 import { Route as AuthenticatedAthletesAthleteIdRouteImport } from './routes/_authenticated/athletes.$athleteId'
@@ -46,6 +48,11 @@ const GrandPrixRoute = GrandPrixRouteImport.update({
 const NewsRoute = NewsRouteImport.update({
   id: '/news',
   path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RulesRoute = RulesRouteImport.update({
@@ -78,6 +85,11 @@ const AuthenticatedCompareRoute = AuthenticatedCompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedHallOfFameRoute = AuthenticatedHallOfFameRouteImport.update({
+  id: '/hall-of-fame',
+  path: '/hall-of-fame',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPlanRoute = AuthenticatedPlanRouteImport.update({
   id: '/plan',
   path: '/plan',
@@ -100,12 +112,14 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/grand-prix': typeof GrandPrixRoute
   '/news': typeof NewsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rules': typeof RulesRoute
   '/schedule': typeof ScheduleRoute
   '/weekly': typeof WeeklyRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/compare': typeof AuthenticatedCompareRoute
+  '/hall-of-fame': typeof AuthenticatedHallOfFameRoute
   '/plan': typeof AuthenticatedPlanRoute
   '/rankings': typeof AuthenticatedRankingsRoute
   '/athletes/$athleteId': typeof AuthenticatedAthletesAthleteIdRoute
@@ -115,12 +129,14 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/grand-prix': typeof GrandPrixRoute
   '/news': typeof NewsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rules': typeof RulesRoute
   '/schedule': typeof ScheduleRoute
   '/weekly': typeof WeeklyRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/compare': typeof AuthenticatedCompareRoute
+  '/hall-of-fame': typeof AuthenticatedHallOfFameRoute
   '/plan': typeof AuthenticatedPlanRoute
   '/rankings': typeof AuthenticatedRankingsRoute
   '/athletes/$athleteId': typeof AuthenticatedAthletesAthleteIdRoute
@@ -132,12 +148,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/grand-prix': typeof GrandPrixRoute
   '/news': typeof NewsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rules': typeof RulesRoute
   '/schedule': typeof ScheduleRoute
   '/weekly': typeof WeeklyRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/compare': typeof AuthenticatedCompareRoute
+  '/_authenticated/hall-of-fame': typeof AuthenticatedHallOfFameRoute
   '/_authenticated/plan': typeof AuthenticatedPlanRoute
   '/_authenticated/rankings': typeof AuthenticatedRankingsRoute
   '/_authenticated/athletes/$athleteId': typeof AuthenticatedAthletesAthleteIdRoute
@@ -149,12 +167,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/grand-prix'
     | '/news'
+    | '/reset-password'
     | '/rules'
     | '/schedule'
     | '/weekly'
     | '/account'
     | '/admin'
     | '/compare'
+    | '/hall-of-fame'
     | '/plan'
     | '/rankings'
     | '/athletes/$athleteId'
@@ -164,12 +184,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/grand-prix'
     | '/news'
+    | '/reset-password'
     | '/rules'
     | '/schedule'
     | '/weekly'
     | '/account'
     | '/admin'
     | '/compare'
+    | '/hall-of-fame'
     | '/plan'
     | '/rankings'
     | '/athletes/$athleteId'
@@ -180,12 +202,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/grand-prix'
     | '/news'
+    | '/reset-password'
     | '/rules'
     | '/schedule'
     | '/weekly'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/compare'
+    | '/_authenticated/hall-of-fame'
     | '/_authenticated/plan'
     | '/_authenticated/rankings'
     | '/_authenticated/athletes/$athleteId'
@@ -197,6 +221,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   GrandPrixRoute: typeof GrandPrixRoute
   NewsRoute: typeof NewsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RulesRoute: typeof RulesRoute
   ScheduleRoute: typeof ScheduleRoute
   WeeklyRoute: typeof WeeklyRoute
@@ -237,6 +262,13 @@ declare module '@tanstack/react-router' {
       path: '/news'
       fullPath: '/news'
       preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rules': {
@@ -281,6 +313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompareRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/hall-of-fame': {
+      id: '/_authenticated/hall-of-fame'
+      path: '/hall-of-fame'
+      fullPath: '/hall-of-fame'
+      preLoaderRoute: typeof AuthenticatedHallOfFameRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/plan': {
       id: '/_authenticated/plan'
       path: '/plan'
@@ -309,6 +348,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCompareRoute: typeof AuthenticatedCompareRoute
+  AuthenticatedHallOfFameRoute: typeof AuthenticatedHallOfFameRoute
   AuthenticatedPlanRoute: typeof AuthenticatedPlanRoute
   AuthenticatedRankingsRoute: typeof AuthenticatedRankingsRoute
   AuthenticatedAthletesAthleteIdRoute: typeof AuthenticatedAthletesAthleteIdRoute
@@ -318,6 +358,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCompareRoute: AuthenticatedCompareRoute,
+  AuthenticatedHallOfFameRoute: AuthenticatedHallOfFameRoute,
   AuthenticatedPlanRoute: AuthenticatedPlanRoute,
   AuthenticatedRankingsRoute: AuthenticatedRankingsRoute,
   AuthenticatedAthletesAthleteIdRoute: AuthenticatedAthletesAthleteIdRoute,
@@ -332,6 +373,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   GrandPrixRoute: GrandPrixRoute,
   NewsRoute: NewsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RulesRoute: RulesRoute,
   ScheduleRoute: ScheduleRoute,
   WeeklyRoute: WeeklyRoute,

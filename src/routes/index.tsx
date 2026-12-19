@@ -40,11 +40,9 @@ import {
 } from "@/lib/dashboard-metrics";
 import { useYearContext } from "@/components/art/year-context";
 import { SeasonDataNotice } from "@/components/art/season-data-notice";
-import { requireSignedInUser } from "@/lib/route-auth";
 
 export const Route = createFileRoute("/")({
   ssr: false,
-  beforeLoad: requireSignedInUser,
   head: () => ({
     meta: [
       { title: "ART 4.30 — Bảng xếp hạng & thống kê tuần" },
