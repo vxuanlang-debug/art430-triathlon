@@ -166,9 +166,6 @@ function RootComponent() {
   }, []);
 
   useEffect(() => {
-    if (isHome) {
-      return;
-    }
     let active = true;
     const redirectToAuth = (): void => {
       if (window.location.pathname !== "/auth" && window.location.pathname !== "/reset-password") {
@@ -184,7 +181,7 @@ function RootComponent() {
         }
         const signedIn = error === null && data.user !== null;
         setIsAuthenticated(signedIn);
-        if (!signedIn) {
+        if (!signedIn && !isHome) {
           redirectToAuth();
         }
       })
@@ -206,7 +203,7 @@ function RootComponent() {
       }
       const signedIn = session?.user !== undefined;
       setIsAuthenticated(signedIn);
-      if (!signedIn) {
+      if (!signedIn && !isHome) {
         redirectToAuth();
       }
     });
@@ -262,7 +259,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <YearProvider>
         <RaceRegistrationProvider>
-          {isAuthenticated === true && !isAuthPage && <AccountNav />}
+          {!isAuthPage && <AccountNav />}
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <div className="pb-[calc(5rem_+_env(safe-area-inset-bottom))]">
             {isAuthPage || isHome || isAuthenticated === true ? (
@@ -278,7 +275,7 @@ function RootComponent() {
               </main>
             )}
           </div>
-          {isAuthenticated === true && !isAuthPage && <BottomNav />}
+          {!isAuthPage && <BottomNav />}
         </RaceRegistrationProvider>
       </YearProvider>
     </QueryClientProvider>
