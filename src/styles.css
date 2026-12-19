@@ -150,3 +150,19 @@
 @media (min-width: 1024px) {
   main.max-w-md { max-width: 72rem; }
 }
+
+/* Staggered fade-in-up for overview cards; re-triggers per render key. */
+@keyframes club-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.club-fade-in-up {
+  animation: club-fade-in-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

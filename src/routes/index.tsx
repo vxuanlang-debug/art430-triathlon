@@ -40,6 +40,11 @@ import {
 } from "@/lib/dashboard-metrics";
 import { useYearContext } from "@/components/art/year-context";
 import { SeasonDataNotice } from "@/components/art/season-data-notice";
+import { HeroCarousel } from "@/components/art/hero-carousel";
+import { CountUp } from "@/components/art/count-up";
+import { ClubGallery, ClubLightbox } from "@/components/art/club-gallery";
+import { clubMediaQuery } from "@/lib/club-media.functions";
+import type { ClubMediaItem } from "@/lib/club-media";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -108,9 +113,12 @@ function ActualMonthDot({
   return <circle cx={cx} cy={cy} r={3.5} fill="#facc15" stroke="var(--card)" strokeWidth={2} />;
 }
 
-function Index() {
+function Index(): ReactElement {
   const { selectedYear } = useYearContext();
   const { data } = useSuspenseQuery(clubQuery(selectedYear));
+  const { data: media } = useSuspenseQuery(clubMediaQuery());
+  const [lightboxItem, setLightboxItem] = useState<ClubMediaItem | null>(null);
+  const bannerSlides = media.filter((item) => item.showOnBanner);
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => {
     const updateToday = (): void => {
@@ -226,6 +234,8 @@ function Index() {
 
       <SeasonDataNotice year={selectedYear} hasData={hasYearData} />
 
+      <HeroCarousel slides={bannerSlides} onOpenSlide={setLightboxItem} />
+
       {data.error !== null && (
         <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {data.error}
@@ -253,7 +263,7 @@ function Index() {
               Tổng km lũy kế
             </p>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-primary">
-              {yearHighlights.ytdKm.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}
+              <CountUp value={yearHighlights.ytdKm} />
               <span className="ml-1 text-sm font-semibold">km</span>
             </p>
             <p className="text-xs text-muted-foreground">
@@ -267,7 +277,7 @@ function Index() {
               Tổng km lũy kế Run
             </p>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-run">
-              {yearHighlights.ytdRunKm.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}
+              <CountUp value={yearHighlights.ytdRunKm} />
               <span className="ml-1 text-sm font-semibold">km</span>
             </p>
           </div>
@@ -276,7 +286,7 @@ function Index() {
               Tổng km lũy kế Ride
             </p>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-ride">
-              {yearHighlights.ytdRideKm.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}
+              <CountUp value={yearHighlights.ytdRideKm} />
               <span className="ml-1 text-sm font-semibold">km</span>
             </p>
           </div>
@@ -285,7 +295,7 @@ function Index() {
               Tổng km lũy kế Swim
             </p>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-swim">
-              {yearHighlights.ytdSwimKm.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}
+              <CountUp value={yearHighlights.ytdSwimKm} />
               <span className="ml-1 text-sm font-semibold">km</span>
             </p>
           </div>
@@ -294,7 +304,7 @@ function Index() {
               Giải đã hoàn thành
             </p>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-accent">
-              {yearHighlights.completedRaces}
+              <CountUp value={yearHighlights.completedRaces} format={(current) => String(Math.round(current))} />
             </p>
             <p className="text-xs text-muted-foreground">Theo lịch giải của CLB</p>
           </div>
@@ -303,7 +313,14 @@ function Index() {
               Tổng buổi tập toàn CLB
             </p>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-gold">
-              {hasYearData ? totalClubWorkoutSessions(data.athletes).toLocaleString("vi-VN") : 0}
+              {hasYearData ? (
+                <CountUp
+                  value={totalClubWorkoutSessions(data.athletes)}
+                  format={(current) => Math.round(current).toLocaleString("vi-VN")}
+                />
+              ) : (
+                0
+              )}
               <span className="ml-1 text-sm font-semibold">buổi</span>
             </p>
             <p className="text-xs text-muted-foreground">Run · Ride · Swim trong mùa giải</p>
@@ -314,7 +331,10 @@ function Index() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Countdown race={raceForYear} athletes={data.athletes} />
 
-        <section className="rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+        <section
+          className="club-fade-in-up rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/20"
+          style={{ animationDelay: "60ms" }}
+        >
           <div className="mb-3 flex items-center gap-2">
             <CalendarDays className="size-5 text-primary" />
             <h2 className="font-display text-xl font-bold uppercase">Bài tập hôm nay</h2>
@@ -350,7 +370,10 @@ function Index() {
           </Link>
         </section>
 
-        <section className="rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+        <section
+          className="club-fade-in-up rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-ride/40 hover:shadow-xl hover:shadow-ride/20"
+          style={{ animationDelay: "140ms" }}
+        >
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-accent">
@@ -412,7 +435,10 @@ function Index() {
           )}
         </section>
 
-        <section className="rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+        <section
+          className="club-fade-in-up rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl hover:shadow-gold/20"
+          style={{ animationDelay: "220ms" }}
+        >
           <header className="mb-3 flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold uppercase">
               <Trophy className="size-5 text-gold" /> Grand Prix X3
@@ -481,7 +507,12 @@ function Index() {
         </section>
       </div>
 
-      <section className="rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10 lg:col-span-2">
+      <ClubGallery items={media} onOpenLightbox={setLightboxItem} />
+
+      <section
+        className="club-fade-in-up rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-swim/40 hover:shadow-xl hover:shadow-swim/20 lg:col-span-2"
+        style={{ animationDelay: "300ms" }}
+      >
         <header className="mb-2 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
@@ -590,6 +621,8 @@ function Index() {
             : `Dữ liệu tổng hợp thực tế theo tháng từ tab Trend — Mùa giải ${selectedYear}`}
         </p>
       </section>
+
+      <ClubLightbox item={lightboxItem} onClose={() => { setLightboxItem(null); }} />
     </main>
   );
 }

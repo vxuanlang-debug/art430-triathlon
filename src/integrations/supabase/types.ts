@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      club_media: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          show_on_banner: boolean
+          sort_order: number
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          show_on_banner?: boolean
+          sort_order?: number
+          title: string
+          url: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          show_on_banner?: boolean
+          sort_order?: number
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
       plan_session_logs: {
         Row: {
           completed_at: string
