@@ -68,6 +68,10 @@ function AuthPage() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error === null) {
         await navigate({ to: "/", replace: true });
+      } else if (/fetch|network|timeout/i.test(error.message)) {
+        setMessage(
+          "Không kết nối được máy chủ đăng nhập. Hãy thử tải lại trang hoặc mở ứng dụng trong tab trình duyệt riêng.",
+        );
       } else {
         setMessage("Email hoặc mật khẩu không đúng.");
       }
