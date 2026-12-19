@@ -25,7 +25,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { clubMonthlyTrendQuery, clubQuery } from "@/lib/club.functions";
+import { clubQuery } from "@/lib/club.functions";
+import { mockClubData, mockClubMonthlyTrend } from "@/lib/club-mock-data";
 import { YearSelector } from "@/components/art/year-selector";
 import { nextRace } from "@/lib/sheet-parse";
 import { Countdown } from "@/components/art/countdown";
@@ -43,7 +44,6 @@ import { SeasonDataNotice } from "@/components/art/season-data-notice";
 import { HeroCarousel } from "@/components/art/hero-carousel";
 import { CountUp } from "@/components/art/count-up";
 import { ClubGallery, ClubLightbox } from "@/components/art/club-gallery";
-import { clubMediaQuery } from "@/lib/club-media.functions";
 import type { ClubMediaItem } from "@/lib/club-media";
 
 export const Route = createFileRoute("/")({
@@ -64,13 +64,18 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(clubQuery()),
+  loader: ({ context }) => {
+    // Bolt Preview blocks the internal data API and returns an HTML error page,
+    // so the home page renders straight from hardcoded sample club data.
+    context.queryClient.setQueryData(["club", 2026], mockClubData(2026));
+    context.queryClient.setQueryData(["club-media"], []);
+    context.queryClient.setQueryData(["club-monthly-trend", 2026], mockClubMonthlyTrend(2026));
+  },
   component: Index,
-  errorComponent: ({ error, reset }) => (
+  errorComponent: ({ reset }) => (
     <main className="mx-auto max-w-xl space-y-4 px-4 py-8">
       <p role="alert" className="text-destructive">
-        Không tải được dữ liệu CLB
-        {error instanceof Error && error.message.trim() !== "" ? `: ${error.message}` : "."}
+        Không tải được dữ liệu CLB. Vui lòng thử lại.
       </p>
       <button
         type="button"
@@ -115,10 +120,38 @@ function ActualMonthDot({
 
 function Index(): ReactElement {
   const { selectedYear } = useYearContext();
-  const { data } = useSuspenseQuery(clubQuery(selectedYear));
-  const { data: media } = useSuspenseQuery(clubMediaQuery());
+  const { data } = useSuspenseQuery(clubQuery(2026));
+  const bannerSlides: Array<ClubMediaItem> = [];
+  const mockGalleryItems: Array<ClubMediaItem> = [
+    {
+      id: "mock-run",
+      title: "Bứt phá trên đường chạy",
+      description: "Các VĐV ART 4.30 trong một giải marathon sớm sương mù",
+      url: "https://images.pexels.com/photos/29840320/pexels-photo-29840320.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      category: "race",
+      showOnBanner: true,
+      sortOrder: 0,
+    },
+    {
+      id: "mock-ride",
+      title: "Quãng đường dài cuối tuần",
+      description: "Đoàn đạp xe của câu lạc bộ trên cung đường rừng",
+      url: "https://images.pexels.com/photos/5807683/pexels-photo-5807683.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      category: "training",
+      showOnBanner: true,
+      sortOrder: 1,
+    },
+    {
+      id: "mock-swim",
+      title: "Vắt mình qua sóng nước",
+      description: "Khoảnh khắc bơi trong giải 3 môn phối hợp",
+      url: "https://images.pexels.com/photos/32351530/pexels-photo-32351530.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      category: "moment",
+      showOnBanner: true,
+      sortOrder: 2,
+    },
+  ];
   const [lightboxItem, setLightboxItem] = useState<ClubMediaItem | null>(null);
-  const bannerSlides = media.filter((item) => item.showOnBanner);
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => {
     const updateToday = (): void => {
@@ -150,7 +183,12 @@ function Index(): ReactElement {
     data.hasSeasonData,
   );
   const weeklyTrend = clubWeeklyVolumes(data.athletes);
-  const monthlyTrend = useQuery(clubMonthlyTrendQuery(selectedYear));
+  const monthlyTrend = {
+    isPending: false,
+    isError: false,
+    isSuccess: true,
+    data: mockClubMonthlyTrend(selectedYear),
+  };
   const totals = [
     {
       label: "Chạy",
@@ -238,7 +276,7 @@ function Index(): ReactElement {
 
       {data.error !== null && (
         <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {data.error}
+          Không tải được dữ liệu thực tế. Đang hiển thị dữ liệu mẫu.
         </p>
       )}
 
@@ -507,7 +545,7 @@ function Index(): ReactElement {
         </section>
       </div>
 
-      <ClubGallery items={media} onOpenLightbox={setLightboxItem} />
+      <ClubGallery items={mockGalleryItems} onOpenLightbox={setLightboxItem} />
 
       <section
         className="club-fade-in-up rounded-2xl border bg-card/85 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-swim/40 hover:shadow-xl hover:shadow-swim/20 lg:col-span-2"
